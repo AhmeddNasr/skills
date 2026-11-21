@@ -28,7 +28,7 @@
 - `LR.InvestigationComponent` is product-scoped (`ProductID`): the same test (e.g. HIV) exists as many component rows across products/panels. Has `LoincId`.
 - `LR.ComponentReferenceRange` — bands by `ComponentID`, gender, age, analyzer, with `Min`/`Max`, `NormalityID`, `IsNormal`, `IsPanic`. HIV: 0–1 NON REACTIVE, ≥1.01 REACTIVE (`IsPanic = 1`).
 - `LR.ComponentPredefinedValue` — per-component dropdown values (`ComponentID`, `PredefinedValue`); no normality column.
-- `LR.SLKP_Normality` — 21 values, e.g. 13 NEGATIVE, 14 NON REACTIVE, 15 NORMAL, 16 NOT DETCTED, 17 POSITIVE, 19 REACTIVE, 21 WEAK POSITIVE.
+- `LR.SLKP_Normality` — 21 values, e.g. 2 DETECTED, 7 HIGH Critical, 13 NEGATIVE, 14 NON REACTIVE, 15 NORMAL, 16 NOT DETCTED, 17 POSITIVE, 19 REACTIVE, 21 WEAK POSITIVE. [Confirmed — AHJ prelive DB, 2026-11-18: HIV components use `19 REACTIVE` (Combo/NAT) or `17 POSITIVE` (HIV I&II ABS SCREEN FOR AIDS) in `LR.ComponentReferenceRange`; `7 HIGH Critical` also appeared on 3 HIV results in `LR.InvestigationResultComponent`.]
 - `LR.InvestigationHistory.ActionTypeId` → `LR.SLKP_ActionType` (1–15: Collect … Add Provisional/Final Result, Edit provisional/final result, Print, Reprint).
 - `LR.InvestigationResultAudit` + `LR.InvestigationResultAuditComponent` — full copy of the result on each save; started 2026-10-25.
 - LR table naming for component-level config: `Component<Thing>` with a `ComponentID` column plus standard columns (EntityID, IsDeleted, DeletedBy, DeletedDate, CreatedDate, CreatedBy, UpdatedDate, UpdatedBy, ModifiedTS). Single EntityID 102 on AHJ.
@@ -65,3 +65,7 @@
 - Statuses come from `LR.InvestigationHistory` (`StatusID`, `ActionTypeId` → `LR.SLKP_ActionType` with `EnName`, not `Name`): 8 Perform → `StatusID` 2; 11 Add Final Result → `StatusID` 4 in the **same row**. For rad, adding the final result completes the investigation in one step; no provisional results seen.
 - Result saved → completed: ~1 s (same action). Perform → complete: median ~1 min (13 s – 6.7 h; 19 of 27 under ~3 min).
 - `RadReport` NPHIES send happens ~2–20 s after completion. 9 of 27 completions had no `RadReport` tracking row at all, with both short and long perform→complete times, so timing did not explain the missing sends.
+
+## Job Order Report [Confirmed — AHJ prelive DB & ADO, 2026-11-21]
+- `LR.SampleDetails.PatientPreparation` and `reports.VW_LR_JobOrder.PatientPreparation` store patient preparation text (`NULL` or `"No Patient Preparation Required."` seen in AHJ prelive DB). [Confirmed — prelive DB, 2026-11-21]
+- PBI 65340 / Ticket 52120: Lab Job Order report currently prints a default "no patient preparation needed" message when patient preparation is not sent; PBI 65340 changes it to leave patient preparation empty when it has no value. [Confirmed — ADO, 2026-11-21]

@@ -2,12 +2,16 @@
 
 ## Don't repeat (past corrections — always read this section)
 
+- 2026-11-21 — [All stories] Assumed: `skill(id: "user-story-template")` loaded the full template and applying after "yea sure" was enough. → Actually: `skill` only returned a 4-line stub; always read `skills/user-story-template/SKILL.md` directly if the full template is not in context, and follow every gate (Assumptions to confirm, 4 Custom Fields, two-lane USER/SYSTEM flow, `F-XX` Data Sections, single-line HTML with no newlines, no Technical Reference unless asked, no empty Alerts & Messages). (PBI 65336)
+- 2026-11-21 — [All stories] Assumed: stories should include a Technical Reference block (and initially included internal C# controllers, class/method names, and file paths). → Actually: never add a Technical Reference section unless explicitly asked for it; if asked, only mention high-level API names, configuration names, or a table suggestion (never code-only internals). (PBIs 65332, 65333, PRN story)
 - 2026-11-01 — [ADO] Assumed: PBI 41635 had no parent because `ado_get_work_item` returned no `System.Parent`. → Actually: parent is 41610; the field only appears in some responses. Check relations before saying an item has no parent. (PBI 41635)
 - 2026-11-01 — [All stories] Never add an Open Points section to a story; ask in chat instead. (PBI 51348)
 - 2026-10-31 — [General/CPOE] Assumed: configurations are set on an admin screen (wrote admin USER steps, a Data Sections field and a "saves configuration" AC). → Actually: configurations are rows in `CPOE.Configuration`, set in the database; no screen. (PBI 49468)
 
 
 ## Writing stories about how HMIS is built
+
+- **No Technical Reference unless asked.** Never add a *Technical Reference (For Guidance Only)* section to a user story unless the user explicitly asks for it. If asked, keep it to API names, configuration names, or table suggestions at most — never mention code-only internals (controllers, classes, methods, file paths, or code enums). [Confirmed — user, 2026-11-21]
 
 - **Configurations are database values, not screens.** A "configuration" is a row in a module's configuration table (e.g. `CPOE.Configuration`), set directly in the database. There is no admin screen or setup UI. [Confirmed — user, 2026-10-31]
   - In stories: describe the configuration in the context paragraph (key name, value format, what an empty value means) and in the GIVEN clauses of ACs.
@@ -73,6 +77,7 @@
   - Virtual: `VisitMgt.VirtualVisitDetails.PhysicianID` (+ `VisitID`).
 - Physician ID columns per visit type, all → `MedStp.Physician.ID` (every ID matched in a 2-month sample; **no declared FKs** from `VisitMgt` to `MedStp.Physician`): `VisitAppointment.PhysicianID`, `VisitTriageDetail.AssignedDroctorID` (sic), `VisitAdmission.AdmittedDoctorID`, `VisitTreatingPhysicianAssignment.PhysicianID` (note `VisitId` casing), `AmbulatoryVisitDetails.PhysicianID`, `VirtualVisitDetails.PhysicianID`. [Confirmed — AHJ prelive DB, 2026-11-04]
 - Physician master = `MedStp.Physician`: has `NationalId` (nvarchar, nullable), `HealthID`, `LicenseNumber`, `NPHIESCode`, `IsExternal`, `IsActive`, `IsDeleted`. In AHJ prelive, missing national IDs are `NULL` (never blank), and `IsExternal = 1` on every physician seen on recent visits, so `IsExternal` doesn't tell internal from external there. [Confirmed — AHJ prelive DB, 2026-11-04]
+- Specialty master = `MedStp.Speciality` (note spelling `Speciality`, PK `ID` referenced by `VisitMgt.Visit.SpecialtyID` without a declared FK; self-referencing `ParentID`, `IsActive`, `IsDeleted`, `NPHIESCode`). OPD pattern/booking specialties live in `OPD.PHS_PatternSpeciality` and `OPD.PHS_LKP_SpecialtyBooking`. [Confirmed — AHJ prelive DB, 2026-11-19]
 - The query tool rejects any SQL containing the word `merge` (even inside `LIKE '%Merge%'`) — use `'%erged%'`. [Confirmed — 2026-11-01]
 
 ## Azure DevOps conventions

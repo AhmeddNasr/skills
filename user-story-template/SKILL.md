@@ -227,6 +227,7 @@ Data Sections             (one block per INPUT field, numbered F-01, F-02, ...)
 - **Data Sections**: One block per **input field** (fields the user interacts with or enters data into). The field code `F-XX` is the item number. Each block shows: code + English name, Arabic name, field type · input type (Mandatory/Optional), then notes. Do NOT include display-only elements (labels, tooltips, read-only text, banners, grids, popups, sections, states) — only actual user inputs (text boxes, dropdowns, checkboxes, toggles, buttons, number inputs, date pickers, etc.).
 - **No Channels, Is Data Changed, or Is Database Impacted**: These were removed from the template. Do not include them.
 - **No Open Points section**: Never add an "Open Points", "Open Questions", "Questions" or similar section to the Description or Acceptance Criteria. Anything unresolved is asked to the user in chat (as an assumption to confirm) and settled before the story is written. The story in ADO holds only agreed behavior.
+- **No Technical Reference section unless asked**: Never add a **Technical Reference (For Guidance Only)** section (or any implementation/code details) to a user story unless the user explicitly asks for it. Anything related to actual implementation must **never** be placed in Acceptance Criteria. If the user does ask for a Technical Reference section, put it in the Description with an explicit disclaimer that it is for guidance only, and keep it strictly high-level (**API name, configuration name, or a table suggestion is the most you should mention** — never include code-only internals such as controllers, manager/factory classes, method names, file paths, repositories, or internal code enums). Focus the story on business goals, business logic (what, why, and how at the business level), inputs, and outputs.
 
 ### HTML Template — Story Statement, Context, Navigation
 
@@ -271,6 +272,7 @@ The Acceptance Criteria field uses **Given / When / Then** scenarios, one styled
 - **Given / When / Then**: Every AC has at least one GIVEN, exactly one WHEN, and at least one THEN. Use **AND** for additional lines; an AND takes the color of the keyword it continues.
 - **One behavior per AC**: If you need two WHENs, write two ACs.
 - **Observable and testable**: Every THEN describes something a tester can verify on screen or in data.
+- **Business behavior only (no implementation details)**: ACs describe business behavior, inputs, outputs, and what the user sees — never how the logic is coded, which internal fields/IDs/patterns are matched, or whether a configuration vs. a table is used. Put any technical hints in the Description's *Technical Reference (For Guidance Only)* block instead.
 - **Specific personas**: The GIVEN names the role (pharmacist, nurse, doctor, ...), never "the user".
 - **Cross-reference messages**: If a THEN shows a message, append the message code in italics: `<i>(MSG-01)</i>`.
 - **Keyword alignment**: Keywords use `display:inline-block;min-width:52px;` so the clauses line up. If ADO drops it, the card still reads correctly.
@@ -346,3 +348,4 @@ Description and Acceptance Criteria accept HTML. Set them and every confirmed cu
 - **Do NOT** turn an unverified guess about how the screen works (e.g. "multiple items at once") into a scenario step or AC without listing it as an assumption.
 - **Do NOT** include display-only elements (labels, tooltips, read-only text, banners, grids, popups, sections, states) in Data Sections — only actual user input fields.
 - **Do NOT** add tags (System.Tags) to a story unless the user explicitly asks for them, and then add only the tags they name. Never assume or infer tags from the feature, module, design file, or story content, and do not add them "for grouping" on your own.
+- **Do NOT** add a **Technical Reference** section (or implementation/technical details) to a user story unless the user explicitly asks for it. If asked, keep it high-level (API names, configuration names, or table suggestions at most) — never put code-level internals (controllers, class names, method names, file paths, or internal code enums) anywhere in a story.
