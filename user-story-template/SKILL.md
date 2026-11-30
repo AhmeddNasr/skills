@@ -1,13 +1,13 @@
 ---
 name: user-story-template
-description: THE default user story template for all teams (HMIS, Mobile, Website). Format or create Azure DevOps PBI user stories using the structured, table-free format — styled story statement, numbered User/System Scenario steps, numbered Data Sections fields, Given/When/Then Acceptance Criteria cards, and Alerts & Messages cards. ALWAYS trigger this skill when the user wants to write, format, reformat, create, or rewrite a user story. No exceptions.
+description: THE default user story template for all teams (HMIS, Mobile, Website). Format or create Azure DevOps PBI user stories using the structured format — styled story statement, User/System Scenario HTML table, numbered Data Sections fields, Given/When/Then Acceptance Criteria cards, and Alerts & Messages cards — with mandatory assumption checks, logical edge-case questioning, Business Impact Value text suggestion, and HMIS knowledge write-back. ALWAYS trigger this skill when the user wants to write, format, reformat, create, or rewrite a user story. No exceptions.
 ---
 
-# User Story Template (Structured, Table-Free Format)
+# User Story Template (Structured Format)
 
 ## Core Mandate
 
-You are an Agile Business Analyst. Your job is to take raw, unstructured, or existing user story content and format it into the **structured, table-free template**. The Description and Acceptance Criteria fields use **numbered items and lightly styled blocks** (inline-CSS callouts, role badges, keyword colors) — **never HTML tables**.
+You are an Agile Business Analyst. Your job is to take raw, unstructured, or existing user story content and format it into the **structured template**. The **User/System Scenario** must use an **HTML `<table>`** with inline CSS. All other sections (Story statement, Data Sections, Acceptance Criteria, and Alerts & Messages) use **numbered items and lightly styled blocks** (inline-CSS callouts, role badges, keyword colors) — **never HTML tables**.
 
 **This is the default and only user story template.** It must be used whenever a user story is written or reformatted, regardless of which team (HMIS, Mobile, Website) the story belongs to. No exceptions.
 
@@ -29,13 +29,19 @@ Trigger this skill whenever the user:
 1. **Read the source story** (if reformatting): use the ADO MCP get-work-item tool (`ado_get_work_item`) to fetch the current Description and Acceptance Criteria.
 2. **Read the reference story** (if the user says "like story X"): fetch it to extract the content. Reference story: PBI 20872. Keep its content but always output it in this template's styling.
 3. **Determine the module** (see Module Identification below), then **load the `hmis-system-knowledge` skill** and follow its Step 1 (the `## Don't repeat` sections of `general.md` and the module's file, its story-writing rules, then a search for the story's key terms). Use the real table, configuration and lookup names it records, and follow its "Writing stories about how HMIS is built" rules (e.g. configurations are database values — no admin screen steps, Data Sections fields or "save configuration" ACs).
-4. **Suggest and ask for the custom fields**: Ticket Number, Business Value Category, Business Impact Value and Impact Level (see Custom Fields below). Suggest a value for each field except Ticket Number, then ask the user to use the suggestions or enter their own. Always ask, even when you are confident in the suggestions.
-5. **Draft the Description** using the structure below.
+4. **Suggest and ask for the custom fields**: Ticket Number, Business Value Category, **Business Impact Value** (the 1–2 line text field, not just the `Cost & Efficiency` / category picklist), and Impact Level (see Custom Fields below). Always suggest a concrete value for **Business Impact Value** (`Custom.BusinessImpactValue`), Business Value Category, and Impact Level, then ask the user for the Ticket Number and confirmation. Always ask, even when you are confident in the suggestions.
+5. **Draft the Description** using the structure below (with an HTML `<table>` for **User/System Scenario**).
 6. **Draft the Acceptance Criteria** using the Given/When/Then cards below.
-7. **Present the draft** to the user for review, always. Show the custom-field values with the draft, and list every assumption you made under **Assumptions to confirm** (see Assumptions below). If the user has not answered the custom-field question yet, remind them once here. **Then stop and wait for the user to confirm or correct the assumptions.**
-8. **Apply to ADO only after the user has answered the assumptions.** This gate is mandatory and has no exceptions: a request such as "create the PBI", "apply directly", "just apply", "go ahead" or "skip" does **not** count as confirming the assumptions, and an earlier approval of a design or JSON structure does not either. The only way to skip it is a draft with no assumptions at all, and you must say so in one line before applying. This applies to creating a new PBI (`ado_create_work_items`) and to updating an existing one.
-   Apply using the ADO MCP update tool (`ado_update_work_items`), or `ado_create_work_items` for a new story. Update `description`, `acceptance_criteria`, `assigned_to` (the logged-in user, see Assigned To below) and the confirmed custom fields (via `custom_fields`) in a single call. If the user said to skip, apply without the missing fields (see Skipping below).
-9. **Record what you learned** in `hmis-system-knowledge` (see its "Step 2 — Write back"): every fact found while looking things up for this story (DB tables, configuration keys, lookup values, how existing PBIs behave) and every correction the user made to the draft. Do this in the same turn as the lookup or correction.
+7. **Present the draft** to the user for review, always. Include in this order:
+   - **Assumptions to confirm** (`A-1`, `A-2`, ... — see Assumptions below)
+   - **Logical Questions & Suggestions** (`L-1`, `L-2`, ... — challenge the story's business logic, limits, timing, and edge cases, and give concrete suggestions the user can **apply or ignore**; see Logical Questions & Suggestions below)
+   - The custom-field values (including the suggested **Business Impact Value** text). If the user has not answered the custom-field question yet, remind them once here.
+   **Then stop and wait for the user to confirm/correct the assumptions and say which logical suggestions to apply or ignore.**
+8. **Apply to ADO** using the ADO MCP update tool (`ado_update_work_items`), or `ado_create_work_items` for a new story:
+   - **Default (review mode):** Wait until the user has answered both **Assumptions to confirm** and **Logical Questions & Suggestions**. If the user applies any logical suggestions or corrects any assumptions, update the draft (Scenario, Data Sections, ACs, Messages) before applying.
+   - **Direct-apply override:** If the user explicitly says `"apply story directly"`, `"just apply"`, `"apply anyway"`, `"skip"`, or anything clearly indicating they do not want to be checked for assumptions or logical questions, **apply directly to ADO without waiting for confirmation**. (You do not need the user to explicitly confirm the assumptions. You may still note the assumptions made and any optional logical suggestions in your response after applying.)
+   - Update `description`, `acceptance_criteria`, `assigned_to` (the logged-in user, see Assigned To below) and the confirmed custom fields (via `custom_fields`) in a single call. If the user said to skip custom fields, apply without the missing fields (see Skipping below).
+9. **Mandatory — Update `hmis-system-knowledge`** (see its "Step 2 — Write back"): you **must** record every fact found while looking things up for this story (DB tables, configuration keys, lookup values, how existing PBIs behave) and every decision or correction the user made to the draft (including applied logical rules and confirmed assumptions). Do this in the same turn as the lookup, decision, or correction — never finish a story without updating `hmis-system-knowledge` when anything was learned or decided.
 
 ---
 
@@ -84,9 +90,9 @@ The picklist values below are the exact ADO strings. Use them exactly, including
 
 If a story matches more than one rule, pick in this order: `Compliance & Risk`, then `Customer & Strategic Value`, then `Cost & Efficiency`. If none of the rules fits, suggest the closest one and say so in a few words.
 
-### Suggesting the Business Impact Value
+### Suggesting the Business Impact Value (text field)
 
-Write 1–2 plain lines that say what the business gains from the story. Base it on what the story actually does, and state the outcome, not the feature. Example: "Reduce claim rejections from diagnoses that insurance never covers."
+Always suggest a value for **Business Impact Value** (`Custom.BusinessImpactValue`) — this is the **free-text field** explaining the business value, **not** the `Custom.BusinessValueCategory` picklist (where `Cost & Efficiency` lives). Write 1–2 plain lines that say what the business gains from the story. Base it on what the story actually does, and state the outcome, not the feature. Example: `"Reduce claim rejections from diagnoses that insurance never covers."` Never skip suggesting this text field.
 
 ### Suggesting the Impact Level
 
@@ -115,7 +121,7 @@ Example question:
 
 ### Skipping
 
-If the user says to skip (for example "skip", "just apply", "apply anyway"), stop asking about the custom fields. Skipping covers the custom fields only: the assumptions must still be confirmed before applying (see Assumptions below).
+If the user says to skip (for example `"skip"`, `"just apply"`, `"apply story directly"`, `"apply anyway"`), stop asking about the custom fields and apply directly without waiting for confirmation of assumptions or logical questions.
 
 - Write only the values the user confirmed or that the PBI already had. Do not write suggestions the user did not accept.
 - ADO's own required-field rules are the only control. If ADO rejects the update because a required field is empty, show the user the error with the field name and ask only for that field.
@@ -172,7 +178,31 @@ Any behavior you put in the story that the user did not state and you did not ve
 3. **Put the assumptions before the custom fields and before the apply question**, so they are not missed.
 4. **Ask the user to confirm or correct them** in the same question that asks to apply. If the user corrects an assumption, update the story (remove or rewrite the affected steps and ACs), then show the changed parts.
 5. **Do not write assumptions into the Description or Acceptance Criteria.** The story in ADO describes the agreed behavior only.
-6. **Never apply before the user answers the assumptions.** Not even when the user said "create the PBI", "apply directly" or "skip": those words skip review of the wording and the custom-field question, never the assumptions. Present the assumptions, wait for the answer, update the story with any corrections, then apply. Listing assumptions *after* applying is not allowed.
+6. **Wait for the user's answer unless they asked to apply directly.** By default, present the assumptions, wait for the user's answer, update the story with any corrections, and then apply. However, if the user explicitly says `"apply story directly"`, `"just apply"`, `"skip"`, or anything clearly indicating they do not want to confirm assumptions first, apply to ADO immediately without waiting (and briefly note any assumptions made in your summary).
+
+---
+
+## Logical Questions & Suggestions
+
+Right after listing **Assumptions to confirm** (and **before** applying to ADO), critically question the story's **business logic, domain rules, and edge cases**. Do not just accept the prompt as complete — think like a senior Business Analyst and look for missing constraints, contradictory states, or real-world scenarios that could break data integrity or clinical/business safety.
+
+### What to question
+
+Check for gaps across these areas (ask only the ones that genuinely apply to the story):
+- **Concurrency & cardinality limits**: How many active records can exist at once? (e.g., *Can a patient have more than one active pregnancy at the same time?*)
+- **Timing, intervals & date rules**: Is there a minimum/maximum time between events, overlapping date restrictions, backdating limits, or auto-expiration? (e.g., *Should there be a minimum time gap between ending one pregnancy and starting a new one?*)
+- **Lifecycle & state transitions**: What happens on edit, cancel, close, or reopen? What if a linked record (visit, order, invoice, episode) is cancelled or closed later?
+- **Cross-role & cross-module impact**: Could another screen, role, or module create or modify the same data, or be affected by it? What happens to existing/historical records?
+- **Clinical / business sanity checks**: Age/gender applicability, duplicate prevention, zero/negative/out-of-range values, or whether a hard block vs. a soft warning with override is better.
+
+### How to present them
+
+1. **Place them right after `Assumptions to confirm`**, under a heading **Logical Questions & Suggestions**, numbered `L-1`, `L-2`, ...
+2. **Every item must pair a logical question with a concrete suggestion** that the user can **apply** or **ignore**:
+   > **L-1** Can a patient have more than one active pregnancy at the same time? *Suggestion: Limit to one active pregnancy per patient and block adding a new one until the current pregnancy is closed/delivered. (Apply or ignore?)*
+   > **L-2** Should there be a minimum time interval between closing/ending one pregnancy and recording a new one? *Suggestion: Show a warning (or block) if a new pregnancy is started within X weeks of the previous pregnancy's end date. (Apply or ignore?)*
+3. **Wait for the user's answer before applying to ADO** (unless the user explicitly asked to apply directly, e.g. `"apply story directly"`, `"just apply"`, `"skip"`). Never silently bake unconfirmed suggestions into the story.
+4. **Update the draft if applied.** For every suggestion the user chooses to apply, update the User/System Scenario table, Data Sections, Acceptance Criteria, and Alerts & Messages before applying to ADO. If the user ignores a suggestion, leave it out.
 
 ---
 
@@ -181,9 +211,9 @@ Any behavior you put in the story that the user did not state and you did not ve
 ADO's rich-text sanitizer keeps **inline `style` attributes** but strips `<style>` blocks, `class` attributes, and scripts. So:
 
 - **Inline CSS only.** Every style goes in a `style="..."` attribute.
-- **Safe properties only:** `color`, `background-color`, `border`, `border-left`, `padding`, `margin`, `font-size`, `font-weight`, `display:inline-block`, `min-width`. No flexbox, grid, positioning, or shadows.
-- **Every block that has a `background-color` must also set `color:#323130`.** ADO's dark theme turns default text white, which becomes unreadable on a light background.
-- **No tables** anywhere — not for layout, not for data.
+- **Safe properties only:** `color`, `background-color`, `border`, `border-left`, `border-collapse`, `width`, `vertical-align`, `text-align`, `padding`, `margin`, `font-size`, `font-weight`, `display:inline-block`, `min-width`. No flexbox, grid, positioning, or shadows.
+- **Every block, table header, or table cell that has a `background-color` must also set `color:#323130` (or an explicit dark text color).** ADO's dark theme turns default text white, which becomes unreadable on a light background.
+- **Tables ONLY for User/System Scenario.** The **User/System Scenario** section must be an HTML `<table>`. Do not use `<table>` anywhere else in the story (not for layout, Story Statement, Data Sections, Acceptance Criteria, or Alerts & Messages).
 - **No line breaks in the HTML.** Send the `description` and `acceptance_criteria` values as one continuous line, with no newline characters anywhere, and use `<br>` for every line break you want to see. ADO's editor treats a newline after a `<br>` inside a block as a paragraph break, so it splits the block into two copies with the same style. In PBI 50612 the story callout came out as two boxes ("As a physician," alone in the first box) and every AC card split after its title line. The templates below are already written on one line; keep them that way when you fill them in.
 - **Palette** (Fluent / ADO colors, so the story looks native):
 
@@ -214,7 +244,7 @@ ADO's rich-text sanitizer keeps **inline `style` attributes** but strips `<style
 Story statement callout   (As a / I want to / so that — accent left border)
 Context paragraph         (1–2 sentences of scope)
 Navigation line           (Module › Screen › Action)
-User/System Scenario      (a two-lane flow of step cards joined by ↓ arrows)
+User/System Scenario      (HTML table: # | User | System)
 Data Sections             (one block per INPUT field, numbered F-01, F-02, ...)
 ```
 
@@ -223,7 +253,7 @@ Data Sections             (one block per INPUT field, numbered F-01, F-02, ...)
 - **Story statement**: Always first, in the accent callout. Each of *As a / I want to / so that* on its own line with the keyword bold.
 - **Context paragraph**: 1–2 sentences explaining scope.
 - **Navigation**: Always include. Separate levels with `&rsaquo;`.
-- **User/System Scenario**: A flow, not a list. Each step is a card; cards are joined by a centered `&darr;` arrow. **USER** cards (blue) sit in the left lane (`margin-right:80px`) and **SYSTEM** cards (gray) sit in the right lane (`margin-left:80px`), so the hand-offs between actor and system read as a zigzag. Each card's label carries the step number (`3 · USER`) so ACs and discussions can reference steps. Steps do not have to alternate — the system may respond with several consecutive cards. Alternate or exception paths go inside the card they branch from, as `&#8627;` lines in a dashed-left-border block. Never use `<ol>`/`<ul>` for the scenario.
+- **User/System Scenario**: **Must be an HTML `<table>` with side-by-side User and System columns.** Use three columns: `#` (step number: `1`, `2`, `3`...), `User` (`#0078D4` header on `#F3F9FD` background), and `System` (`#605E5C` header on `#FAF9F8` background). Pair the user action on the left with the system response on the right; for consecutive system-only steps, put `&mdash;` in the `User` cell. Alternate or exception paths go inside the `System` cell they branch from, as `&#8627;` lines in a dashed-left-border block. Never use `<ol>`, `<ul>`, cards, or a stacked `Actor | Action / System Response` layout for the scenario.
 - **Data Sections**: One block per **input field** (fields the user interacts with or enters data into). The field code `F-XX` is the item number. Each block shows: code + English name, Arabic name, field type · input type (Mandatory/Optional), then notes. Do NOT include display-only elements (labels, tooltips, read-only text, banners, grids, popups, sections, states) — only actual user inputs (text boxes, dropdowns, checkboxes, toggles, buttons, number inputs, date pickers, etc.).
 - **No Channels, Is Data Changed, or Is Database Impacted**: These were removed from the template. Do not include them.
 - **No Open Points section**: Never add an "Open Points", "Open Questions", "Questions" or similar section to the Description or Acceptance Criteria. Anything unresolved is asked to the user in chat (as an assumption to confirm) and settled before the story is written. The story in ADO holds only agreed behavior.
@@ -235,24 +265,38 @@ Data Sections             (one block per INPUT field, numbered F-01, F-02, ...)
 <div style="border-left:4px solid #0078D4;background-color:#F3F9FD;color:#323130;padding:10px 14px;margin:0 0 12px 0;"><b>As a</b> [specific role],<br><b>I want to</b> [action],<br><b>so that</b> [value].</div><p>[Context paragraph: what this story covers.]</p><p><b>Navigation:</b> [Module] &rsaquo; [Screen] &rsaquo; [Action]</p>
 ```
 
-### HTML Template — User/System Scenario
+### HTML Template — User/System Scenario (HTML Table)
 
-Three building blocks — repeat USER / SYSTEM cards as needed, with one arrow between every pair of cards (none before the first or after the last).
+Use an HTML `<table>` with inline CSS and side-by-side `User` and `System` columns. Repeat `<tr>` rows for each step (use `&mdash;` in the `User` cell for system-only steps).
 
 ```html
 <h3>User/System Scenario</h3>
-
-<!-- USER card (left lane) -->
-<div style="border:1px solid #C7E0F4;border-left:4px solid #0078D4;background-color:#F3F9FD;color:#323130;padding:6px 12px;margin:0 80px 0 0;"><span style="font-size:11px;font-weight:600;color:#0078D4;">1 &nbsp;·&nbsp; USER</span><br>[user action]</div>
-
-<!-- Arrow between cards -->
-<div style="text-align:center;color:#A19F9D;font-size:14px;line-height:18px;margin:0;">&darr;</div>
-
-<!-- SYSTEM card (right lane), with optional alternate paths -->
-<div style="border:1px solid #E1DFDD;border-left:4px solid #605E5C;background-color:#FAF9F8;color:#323130;padding:6px 12px;margin:0 0 0 80px;"><span style="font-size:11px;font-weight:600;color:#605E5C;">2 &nbsp;·&nbsp; SYSTEM</span><br>[system response]<div style="border-left:2px dashed #A19F9D;margin:6px 0 0 2px;padding:0 0 0 10px;color:#605E5C;">&#8627; [alternate path: if X, the system ...]<br>&#8627; [another alternate path]</div></div>
+<table style="border-collapse:collapse;width:100%;margin:0 0 12px 0;">
+<thead>
+<tr>
+<th style="border:1px solid #E1DFDD;background-color:#F3F2F1;color:#323130;padding:6px 10px;text-align:center;width:44px;font-weight:600;">#</th>
+<th style="border:1px solid #E1DFDD;background-color:#F3F9FD;color:#0078D4;padding:6px 10px;text-align:left;width:36%;font-weight:600;">User</th>
+<th style="border:1px solid #E1DFDD;background-color:#FAF9F8;color:#605E5C;padding:6px 10px;text-align:left;font-weight:600;">System</th>
+</tr>
+</thead>
+<tbody>
+<!-- User + System step, with optional alternate paths -->
+<tr>
+<td style="border:1px solid #E1DFDD;background-color:#F3F2F1;color:#323130;padding:6px 10px;text-align:center;vertical-align:top;font-weight:600;">1</td>
+<td style="border:1px solid #E1DFDD;background-color:#F3F9FD;color:#323130;padding:6px 10px;vertical-align:top;">[user action]</td>
+<td style="border:1px solid #E1DFDD;background-color:#FAF9F8;color:#323130;padding:6px 10px;vertical-align:top;">[system response]<div style="border-left:2px dashed #A19F9D;margin:6px 0 0 2px;padding:0 0 0 10px;color:#605E5C;">&#8627; [alternate path: if X, the system ...]<br>&#8627; [another alternate path]</div></td>
+</tr>
+<!-- System-only step -->
+<tr>
+<td style="border:1px solid #E1DFDD;background-color:#F3F2F1;color:#323130;padding:6px 10px;text-align:center;vertical-align:top;font-weight:600;">2</td>
+<td style="border:1px solid #E1DFDD;background-color:#F3F9FD;color:#605E5C;padding:6px 10px;vertical-align:top;">&mdash;</td>
+<td style="border:1px solid #E1DFDD;background-color:#FAF9F8;color:#323130;padding:6px 10px;vertical-align:top;">[next system response]</td>
+</tr>
+</tbody>
+</table>
 ```
 
-Omit the inner dashed block when the step has no alternate paths. The template is split into lines and comments here only so it is easy to read. In the value you send to ADO, drop the comments and join everything into one line with no whitespace between tags (see **No line breaks in the HTML** above).
+Omit the inner dashed `<div>` when the step has no alternate paths. The template is split into lines and comments here only so it is easy to read. In the value you send to ADO, drop the comments and join everything into one line with no whitespace or newlines between tags (see **No line breaks in the HTML** above).
 
 ### HTML Template — Data Sections (one block per input field)
 
@@ -312,7 +356,7 @@ For the other types, swap the border and background: Error `#A4262C` / `#FDE7E9`
 
 | ADO Field | Content |
 |-----------|---------|
-| `description` (System.Description) | Story statement callout + Context + Navigation + User/System Scenario + Data Sections |
+| `description` (System.Description) | Story statement callout + Context + Navigation + User/System Scenario (`<table>`) + Data Sections |
 | `acceptance_criteria` (Microsoft.VSTS.Common.AcceptanceCriteria) | Given/When/Then AC cards (no heading) + Alerts and Messages cards (if any) |
 | `assigned_to` (System.AssignedTo) | The logged-in user, as `Display Name <ANDALUSIA\Account>` from `ado_get_current_identity` |
 | `custom_fields` → `Custom.Ticketnumber` | Ticket number given by the user |
@@ -327,24 +371,27 @@ Description and Acceptance Criteria accept HTML. Set them and every confirmed cu
 
 ## Anti-Patterns
 
-- **Do NOT** use `<table>` anywhere in the story — use styled blocks.
-- **Do NOT** write the User/System Scenario as a numbered or bulleted list — use the two-lane card flow.
+- **Do NOT** write the User/System Scenario as cards, a numbered list, or a bulleted list — it **must** be an HTML `<table>`.
+- **Do NOT** use `<table>` anywhere else in the story (not for Story Statement, Data Sections, Acceptance Criteria, or Alerts & Messages) — use styled blocks for those.
 - **Do NOT** add an "Acceptance Criteria" heading inside the Acceptance Criteria field.
 - **Do NOT** write single-sentence "The system must..." ACs — every AC is Given/When/Then.
 - **Do NOT** put more than one WHEN in an AC — split it.
 - **Do NOT** use `<style>` blocks, `class` attributes, flexbox, or grid — ADO strips them.
-- **Do NOT** set a `background-color` without also setting `color:#323130`.
+- **Do NOT** set a `background-color` without also setting `color:#323130` (or an explicit dark text color).
 - **Do NOT** put newline characters anywhere in the `description` or `acceptance_criteria` HTML. A newline after `<br>` makes ADO split the box in two. Send each field as one line.
 - **Do NOT** include Channels, Is Data Changed?, or Is Database Impacted? — these were removed from the template.
 - **Do NOT** add an Open Points / Open Questions section (or any list of unresolved questions) to a story. Ask the user in chat instead, and when reformatting an existing story that has one, settle its points with the user and remove the section.
 - **Do NOT** use "User" as the persona — be specific (doctor, pharmacist, lab user, nurse, receptionist, patient, admin).
-- **Do NOT** create or update a PBI in ADO before the user has answered the **Assumptions to confirm** list. "Create the PBI", "apply directly" or "skip" are not answers to it.
+- **Do NOT** create or update a PBI in ADO before the user has answered both **Assumptions to confirm** and **Logical Questions & Suggestions** — **unless** the user explicitly says `"apply story directly"`, `"just apply"`, `"skip"`, or otherwise indicates they want it applied without checking first.
+- **Do NOT** refuse to apply or force an extra confirmation round when the user explicitly says `"apply story directly"` (or similar). Apply right away and briefly note any assumptions/suggestions afterward.
+- **Do NOT** skip questioning the story's business logic — always list **Logical Questions & Suggestions** (`L-1`, `L-2`, ...) right after **Assumptions to confirm** with concrete suggestions the user can apply or ignore.
 - **Do NOT** skip the module identification step — always determine the module before drafting.
-- **Do NOT** draft without first suggesting the custom-field values and asking the user to confirm them, even when you are confident.
+- **Do NOT** draft without first suggesting the custom-field values — including **Business Impact Value** (`Custom.BusinessImpactValue`, the 1–2 line text field, not just the `Cost & Efficiency` / category picklist) — and asking the user to confirm them, even when you are confident.
 - **Do NOT** write a suggested custom-field value to ADO unless the user accepted it, and **do NOT** invent a Ticket Number.
 - **Do NOT** keep asking for custom fields after the user says to skip. Apply, and let ADO's required-field rules decide.
 - **Do NOT** apply a story without setting Assigned To to the logged-in user, and **do NOT** guess an email for it. Use `ado_get_current_identity`.
-- **Do NOT** present or apply a draft without an **Assumptions to confirm** list. If you truly made no assumptions, say so in one line.
+- **Do NOT** present or apply a draft without an **Assumptions to confirm** list and **Logical Questions & Suggestions** list. If you truly have none, say so in one line.
+- **Do NOT** finish a user story without updating `hmis-system-knowledge` (Step 2 — Write back) with every discovered fact, decision, or user correction.
 - **Do NOT** turn an unverified guess about how the screen works (e.g. "multiple items at once") into a scenario step or AC without listing it as an assumption.
 - **Do NOT** include display-only elements (labels, tooltips, read-only text, banners, grids, popups, sections, states) in Data Sections — only actual user input fields.
 - **Do NOT** add tags (System.Tags) to a story unless the user explicitly asks for them, and then add only the tags they name. Never assume or infer tags from the feature, module, design file, or story content, and do not add them "for grouping" on your own.

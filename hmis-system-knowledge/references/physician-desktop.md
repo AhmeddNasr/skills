@@ -160,3 +160,8 @@
 ## Clinical Summary PDF report [Confirmed — `HMIS.PhysicianDesktop` code, 2026-11-21]
 
 - In `HMIS.PhysicianDesktop` (`BL/PHD.BL/ManagersFactory/PdfManagerFactory.cs`, `ConvertHtmlToPdfFile`), when `pdfInclude.Footer == true`, the footer renders left side `Website:` (`CompanyWebsite`) and `Tel:` (`Phone`), right side `Print date:` (`dd-MMMM-yyyy (hh:mm tt)`) and `Produced by:` (`ProviderName` from `PdfConfig`, e.g. DotCare), plus `Page {CrtPage} of {PageCount}` centered below. [Confirmed — `HMIS.PhysicianDesktop` code, 2026-11-21]
+
+## Maternal popup on diagnosis (`PatPrlm.SLKP_Configuration`) [Confirmed — `Scrum_1_DB` + `hmis-prelive-db`, 2026-11-26]
+
+- `PatPrlm.SLKP_Configuration` controls the maternity popup on diagnosis via `ShowMaternityPopUp` (`"1"`), `MaternityClassification` (comma-separated visit classifications, e.g. `"1,2"`), and `MaternityCategories` (comma-separated category IDs: `""` in `hmis-prelive-db`, `"135"` in `Scrum_1_DB`).
+- In both `Scrum_1_DB` and `hmis-prelive-db`, all 41,558 rows in `ICD10.dbo.tblDisease` have `CCSCategoryID = 10` (`Immunizations and screening for infectious disease` in `tblCCS`) and all 2,073 rows in `ICD10.dbo.tblClass` have `CategoryID = 10` (`A90–A99` in `tblCategory`) — including both `A00` Cholera and `O00` Ectopic pregnancy (`tblCCS` `180` `Ectopic pregnancy`, `tblCategory` `161` `O00–O08`). Because of this bulk-import artifact, `O00*` rows must be remapped to `CCSCategoryID = 180` / `CategoryID = 161` before adding those IDs to `MaternityCategories`.

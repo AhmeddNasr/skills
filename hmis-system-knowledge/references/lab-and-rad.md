@@ -69,3 +69,8 @@
 ## Job Order Report [Confirmed — AHJ prelive DB & ADO, 2026-11-21]
 - `LR.SampleDetails.PatientPreparation` and `reports.VW_LR_JobOrder.PatientPreparation` store patient preparation text (`NULL` or `"No Patient Preparation Required."` seen in AHJ prelive DB). [Confirmed — prelive DB, 2026-11-21]
 - PBI 65340 / Ticket 52120: Lab Job Order report currently prints a default "no patient preparation needed" message when patient preparation is not sent; PBI 65340 changes it to leave patient preparation empty when it has no value. [Confirmed — ADO, 2026-11-21]
+
+## `LR.SLKP_Configuration` — MediSpan / MedRight lab components [Confirmed — AHJ prelive DB, 2026-11-24]
+- `MediSpanSerumCreatinine = "18403,19492"` (`LR.InvestigationComponent.ID`s for `CREATININE**` under `76955` `CREATININE IN SERUM` and `76315` `GFR (EGFR) WITH CREATININE IN SERUM`).
+- `MediSpanCreatinineClearance = "22846"` (`CREATININE CLEARANCE` under `76954` `CREATININE CLEARANCE`).
+- `MedRightSerumCreatinine = "23687,22549"` (`22549` is `IsDeleted = 1` on `76955`; `23687` is `CREATININE**` on `76954`); `MedRightCreatinineClearance = "22846"`.

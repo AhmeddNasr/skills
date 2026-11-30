@@ -67,6 +67,8 @@ Studied in the AHJ prelive DB (`hmis-prelive-db`, Andalusia Hospital Jeddah — 
 - Whole Blood (2): only A+, A− and O+ patients are configured. Other types have no rows.
 - Plasma (3), Platelets (4), Cryo (5) have site-specific rows (e.g. platelets A+/B+/O+ patients → any type).
 - **Treat the matrix rows as the source of truth. Don't restate textbook rules in stories.**
+- `BloodProductController.GetCompatibleBloodComponent(BloodComponentID, BloodTypeID)` (`BloodProductManagerFactory`) looks up allowed `CompatibleBloodTypeID`s in `BloodBank.CompatibilityMatrix` (`IsDeleted != true`, bypassing `EntityID` via `GetAllNoEntity`) for `(PatientBloodTypeID = BloodTypeID, BloodComponentID)`, then returns matching active `BloodBank.BloodProduct` rows (`BloodTypeID` in compatible list and `BloodComponentID` match). Returns empty list if no matrix rows exist. [Confirmed — ADO repo `HMIS.BloodBank`, 2026-11-24]
+- `BloodProductController.GetCompatibleProductsDDL(bloodTypeID, bloodComponentID)` does **not** use `BloodBank.CompatibilityMatrix`; it filters `BloodBank.BloodProduct` (`IsDeleted != true`) by exact `BloodTypeID == bloodTypeID && BloodComponentID == bloodComponentID` and returns localized `BloodProductDDLModel` ordered by `Name`. [Confirmed — ADO repo `HMIS.BloodBank`, 2026-11-24]
 
 ## 3. Donation flow
 
@@ -106,6 +108,7 @@ Studied in the AHJ prelive DB (`hmis-prelive-db`, Andalusia Hospital Jeddah — 
 ## 5. Setup / reference data
 
 - `BloodBank.SLKP_BloodComponent`: 1 RBC (PRBCs, 42 d), 2 Whole Blood (WB, 35 d), 3 Plazma (FFP, 365 d), 4 Platelets (P, 5 d), 5 Cryoprecipitate (CRY, 365 d), 6 reagent; 7 and 8 are deleted test rows. Flags per component: `Collectable` (WB, Platelets), `Difractable` (WB, Cryo), `Splittable` (RBC, FFP, Platelets), `IsUrgent`, `PrintRH` (RBC, WB). Also an ISBT `Code` (C0001…) and storage/transport temperature IDs.
+  - `EntityID` on `BloodBank.SLKP_BloodComponent` has **no runtime effect**: `BloodComponentRepository` (`GetBloodComponents`, `GetByID`) and `BloodComponentManager` (`DeleteComponent`, `UpdateComponentRecord`, `GetUrgentComponents`) all use `GetAllNoEntity()` / `GetNoEntity()`, which bypass `EntityID` filtering. Seeded rows 1–4 have `EntityID = NULL`, while rows added/edited through the UI get `EntityID = _User.OrgId` (e.g. `102`) automatically from `MainDBContext.SaveChanges()` (`SetAdmistrativeData`). [Confirmed — ADO repos `HMIS.BloodBank` + `HMIS.Base` + `hmis_prelive`/`amh_prelive`/`scrum1_db`, 2026-11-24]
 - `SLKP_ComponentStorageTemperature`: 1 (1 : 6)°C, 2 (−18 : −40)°C, 3 (20 : 24)°C. `SLKP_ComponentTransportTemperature`: 1 (1 : 10)°C, 2 (20 : 37)°C, 3 (20 : 24)°C.
 - `BloodBank.SLKP_BloodType`: 1 A+, 2 A−, 3 B+, 4 B−, 5 O+, 6 O−, 7 AB+, 8 AB−, 10 "-" (unknown). Names are "A Positive" etc.; `InvestigationComponentName` "(A+)" maps lab results. **Different IDs from `MPI.SLKP_BloodGroup`** (the patient's group, see `physician-desktop.md`). Patient group changes are logged in `MPI.BloodGroupLog`.
 - ISBT 128 coding: `SLKP_ProductDescriptionCode` (18k product description codes), `SLKP_Modifier` (43, M0000 No Modifier, M0001 Washed, M0002 Frozen, M0007 Apheresis, M0008 Thawed, …), `ClassModifierCombinations`, and `SLKP_ProcessGroupParent` (30 attribute groups V00xx, e.g. Irradiation, Residual Leukocyte Content, Storage Conditions) → `SLKP_ProcessGroupChild` (1,040 values).
