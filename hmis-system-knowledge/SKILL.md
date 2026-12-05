@@ -24,7 +24,14 @@ Two mandatory jobs: **read** what is known before working, and **write back** wh
 | `references/vital-signs.md` | vitals, vitals widget, normal ranges, high/low, SpO₂ / pain / consciousness scales, `VS.*` |
 | `references/blood-bank.md` | blood bank, transfusion orders, units/bags, reserve, cross-match, dispense, return, discard, compatibility, donor, donation, questionnaire, consent, split, external units, ISBT 128 / DIN, eMAR blood, `BloodBank.*`, `CPOE.Transfusion*` |
 | `references/pharmacy.md` | dispense pop-up (IPD/OPD), dispense history, cancel service, returns, RASD, serial / batch / GTIN tracking, `SC.SLKP_TrackingMethod`, `NP.DispensedItem` |
-| `references/nphies.md` | NPHIES approvals & items (`Nphies.ApprovalTransaction`, `Nphies.ApprovalItem`, `SLKP_ApprovalTransaction*`, `SLKP_ClaimType`, `SLKP_ClaimItemStatus`) |
+| `references/nphies.md` | NPHIES approvals & items (`Nphies.ApprovalTransaction`, `Nphies.ApprovalItem`, `SLKP_ApprovalTransaction*`, `SLKP_ClaimType`, `SLKP_ClaimItemStatus`), NPHIES Clinical Gateway (`17`) |
+| `references/clinical-documentation.md` | Clinical Sheet (`CS`, `04`), Clinical Notes & Voice Dictation (`CN`, `VoiceDictationProxy`, MedVoice, `05`) |
+| `references/nurse-portal-emar.md` | Nurse Portal & eMAR (`NP`, `07`), Milk Bank (`NP.MilkUnits`, `CPOE.MilkOrder`, `21`) |
+| `references/patient-problems-history.md` | Patient Problems / Diagnoses (`PatPrlm`, `10`), Medical History & Allergy (`MedHistory`/`Allergy`, `11`), Screening (`Screening`, `13`) |
+| `references/cpg-sdl.md` | Clinical Practice Guidelines & CDS (`CPG`, `06`), Shared Decision Layer / Rules Execution Platform (`SDL`, Zen, signed lookup cards, `22`) |
+| `references/specialty-modules.md` | Dental (`NewDental`, `03`), Operation Theatre (`OR`, `09`) |
+| `references/platform-services.md` | Medical Setup (`MedStp`, `14`), Master Patient Index (`MPI`, Yaqeen, `15`), Notification Centre (`NS`, `16`), Mobile Gateway (`18`), Security (`Security`, `19`), HR (`HR`, `20`) |
+| `references/front-end-platforms.md` | Current legacy front ends (`Medical.Migrated` AngularJS, `BackOffice.Migrated` Vue 2, `23`) & New Angular Shell / Module Federation platform (`HMIS.UI.shell`, `@hmis-nxt`, `24`) |
 | `references/corrections-log.md` | dated history of every correction (each one is also in its module's `## Don't repeat`) — search only |
 | `db/GUIDE.md` | full DotCare DB study guide — read for DB flow studies, dependency/impact analysis, SQL scripts, migrations |
 | `db/references/schemas/<Schema>.md` | per-schema worksheet (tables, setup/domain candidates) — read the one schema you need |

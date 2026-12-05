@@ -2,6 +2,7 @@
 
 One line per correction, newest first. Format: `YYYY-MM-DD — [module] Assumed: … → Actually: … (context)`. The fact itself also goes in the module file.
 
+- 2026-12-02 — [CPOE] Assumed: Drug Alerts popup has no override reason capture. → Actually: override exists, it is just not logged in the live environment yet (logging is in the development cycle, PBI 65326); MediSpan alert logic is outside CPOE (CPOE only handles request/response), and pregnancy is currently assumed rather than explicitly stated (also in the dev cycle). (user review)
 - 2026-11-28 — [CPOE] Assumed: PBI 73484 Clinical Note Alignment sends all existing/past orders on the visit. → Actually: it sends only the orders currently being created (pending order list in Order Entry), not previously saved/past orders. (PBI 73484)
 
 - 2026-11-21 — [All stories] Assumed: `skill(id: "user-story-template")` loaded the full template and applying after "yea sure" was enough. → Actually: `skill` only returned a 4-line stub; always read `skills/user-story-template/SKILL.md` directly if the full template is not in context, and follow every gate (Assumptions to confirm, 4 Custom Fields, two-lane USER/SYSTEM flow, `F-XX` Data Sections, single-line HTML with no newlines, no Technical Reference unless asked, no empty Alerts & Messages). (PBI 65336)

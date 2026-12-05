@@ -74,3 +74,10 @@
 - `MediSpanSerumCreatinine = "18403,19492"` (`LR.InvestigationComponent.ID`s for `CREATININE**` under `76955` `CREATININE IN SERUM` and `76315` `GFR (EGFR) WITH CREATININE IN SERUM`).
 - `MediSpanCreatinineClearance = "22846"` (`CREATININE CLEARANCE` under `76954` `CREATININE CLEARANCE`).
 - `MedRightSerumCreatinine = "23687,22549"` (`22549` is `IsDeleted = 1` on `76955`; `23687` is `CREATININE**` on `76954`); `MedRightCreatinineClearance = "22846"`.
+
+## Architecture, Runtime & KSA vs Egypt (`02-lab-rad.md`) [Confirmed — AHBS Analysis v1.1, 2026-12-03]
+
+- **Runtime & data:** `LR.Service` is **ASP.NET Web API 2 + OData (.NET Framework)** on IIS (40 controllers, ~195 endpoints, EF6 `LabRadEntities`, 75 DbSets in schema `LR`, ~414 migrations; `LR.SLKP_Loinc` has 104,679 rows at AHJ). Health: Red (`2/5`).
+- **Integrations & DTC:** Enlists in DTC with CPOE (performed qty/order status) and VM (charges), calls MPI (blood group) and Notification Centre (panic/rejected specimen), subscribes to `LR_PatientMerged` (RabbitMQ), and sends FHIR lab results / rad reports to `NphiesClinicalGateway` (browser-triggered after save; no background retry job yet). Temporal orchestrator is built on `dev` for Perform/Cancel/Complete/UndoComplete/SaveResult, not wired to any UI and missing collection/receive/reject/device/donor flows.
+- **KSA vs Egypt differences:** KSA uses LOINC + NPHIES lab/rad submissions, Witness PIN (AHJ), specimen receive step, radiology reporting in DotCare, and Hijri picker in revamp. Egypt has no NPHIES/LOINC requirement, Witness PIN off, specimen receive unused, and radiology performed-only.
+- **Known live risks:** Panic alerts fire inside open transactions before commit (ghost alerts on rollback); no usable delta check; two specimen-collection code paths with different charge logic; NPHIES failures driven by missing physician NPHIES codes (13,963 in 90 days at AHJ); AHJ runs hotfix code (auto-complete/A08) not on `dev`.

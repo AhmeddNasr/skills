@@ -41,6 +41,8 @@ Trigger this skill whenever the user:
    - **Default (review mode):** Wait until the user has answered both **Assumptions to confirm** and **Logical Questions & Suggestions**. If the user applies any logical suggestions or corrects any assumptions, update the draft (Scenario, Data Sections, ACs, Messages) before applying.
    - **Direct-apply override:** If the user explicitly says `"apply story directly"`, `"just apply"`, `"apply anyway"`, `"skip"`, or anything clearly indicating they do not want to be checked for assumptions or logical questions, **apply directly to ADO without waiting for confirmation**. (You do not need the user to explicitly confirm the assumptions. You may still note the assumptions made and any optional logical suggestions in your response after applying.)
    - Update `description`, `acceptance_criteria`, `assigned_to` (the logged-in user, see Assigned To below) and the confirmed custom fields (via `custom_fields`) in a single call. If the user said to skip custom fields, apply without the missing fields (see Skipping below).
+   - **Mandatory — Attach wireframes:** If the story is related to any wireframes the user pointed to or that you generated, **always** attach them to the work item automatically in the same `create_work_items` / `update_work_items` call via `attachments` (using `file_path`, or `upload_attachment` first if referencing the URL in the description; see Wireframe Attachments below).
+   - **Mandatory — Attach chat & research context:** Whenever creating or editing a user story in ADO, write a structured Markdown file (e.g. `pbi-<id>-context.md` in the temp folder) capturing the chat/decisions and all research/evidence actually used, and attach it automatically via `attachments` (`file_path`) (see Chat & Research Context Attachment below).
 9. **Mandatory — Update `hmis-system-knowledge`** (see its "Step 2 — Write back"): you **must** record every fact found while looking things up for this story (DB tables, configuration keys, lookup values, how existing PBIs behave) and every decision or correction the user made to the draft (including applied logical rules and confirmed assumptions). Do this in the same turn as the lookup, decision, or correction — never finish a story without updating `hmis-system-knowledge` when anything was learned or decided.
 
 ---
@@ -153,6 +155,26 @@ Always assign the story to the logged-in user (the `@me` user). Do this every ti
 3. Pass it as `assigned_to` in the same `ado_update_work_items` call as the rest of the story (or in `ado_create_work_items` for a new story).
 4. If the PBI is already assigned to someone else, still set it to the logged-in user, and say in one line who it was assigned to before.
 5. If ADO rejects the identity, show the error and fall back to the `uniqueName` (`ANDALUSIA\Account`) alone.
+
+---
+
+## Wireframe Attachments (Mandatory)
+
+Whenever a user story is related to **any wireframes** — whether local files/images the user pointed to or wireframes/mockups generated during the session — **always attach them to the ADO user story automatically** without asking.
+
+- **One-step (default):** Pass each wireframe's local path in the `attachments` array of `create_work_items` or `update_work_items` (using `{ file_path, file_name?, comment? }`).
+- **Two-step (if embedding/linking in Description):** Call `upload_attachment` first to get the `attachment_url`, then pass that `attachment_url` in `attachments` on `create_work_items` / `update_work_items`.
+- **Never skip this step** when wireframes exist for the story. Note in your final summary which wireframe file(s) were attached.
+
+---
+
+## Chat & Research Context Attachment (Mandatory)
+
+Whenever a user story is **created or edited** in ADO, **always** compile and attach a context file (`pbi-<id>-context.md` or `new-pbi-context.md` in the session temp folder) to the work item automatically via `attachments` (`file_path`) in `create_work_items` / `update_work_items`.
+
+Include in the file:
+1. **Chat & Decisions:** Key user requests, confirmed/corrected assumptions (`A-*`), logical suggestions applied or ignored (`L-*`), and custom field decisions.
+2. **Research & Evidence Used:** Database tables/columns/queries checked, ADO work items referenced, codebase files/APIs inspected, and `hmis-system-knowledge` facts applied.
 
 ---
 
